@@ -1,3 +1,4 @@
+import './ink.mjs';
 import {mountKenji as mountModel} from '../kenji/viewer.mjs';
 
 const el = id => document.getElementById(id);
@@ -7,6 +8,7 @@ const frame = {view:0,free:false,yaw:0,pitch:0,zoom:1,mode:'pbr',light:'portrait
 let catalog, subject, versions, left=null, right=null, generation=0;
 let showTrio=params.get('trio')==='1';
 const pending = () => {
+  el('ink-open').disabled=true;
   window.kenjiReady = window.comparatorReady = false;
   leftSelect.disabled = rightSelect.disabled = character.disabled = true;
   el('status').textContent = 'Carregando modelo…';
@@ -109,10 +111,10 @@ async function load() {
     right=newRight;
     if(a)left=await mountModel(el('left-model'),a.glb,modelSettings(a),sync);
     setLink('download',subject.downloads?.[b.id]||b.glb);
-    el('download').download=subject.downloadName||'';
+    el('download').download=subject.downloadName||subject.name+'-'+b.label+'.glb';
     setLink('audit',b.audit);setLink('lessons',subject.lessons);setLink('annotate',b.annotation);setLink('legacy',b.legacy);
     if(!frame.free)frame.yaw=viewYaw(b,frame.view);
-    updateReference();sync({});storeURL();
+    updateReference();sync({});storeURL();el('ink-open').disabled=false;
     el('status').textContent=(b.summary||'Arraste o modelo para girar. Use a roda para aproximar.');
     leftSelect.disabled=rightSelect.disabled=character.disabled=false;
     window.kenjiReady=window.comparatorReady=true;
@@ -136,14 +138,15 @@ async function selectSubject(id, selected, compare, camera=null, initialView=nul
   rightSelect.replaceChildren(...versions.map(v=>new Option(v.label,v.id)));
   leftSelect.replaceChildren(new Option(subject.subjectLabel,'reference'),...versions.map(v=>new Option(v.label,v.id)));
   rightSelect.value=versions.some(v=>v.id===selected)?selected:subject.latest;
-  leftSelect.value=versions.some(v=>v.id===compare)?compare:'reference';
+  leftSelect.value=versions.length>1 && versions.some(v=>v.id===compare)?compare:'reference';
+  if(versions.length<2)showTrio=false;
   if(showTrio && leftSelect.value==='reference')leftSelect.value=subject.baseline||'reference';
   el('previous').hidden=!subject.baseline;
   if(subject.baseline){
     const shortName=id=>versions.find(v=>v.id===id)?.shortLabel||id.toUpperCase();
     el('previous').textContent='Comparar '+shortName(subject.baseline)+' × '+shortName(subject.latest);
   }
-  el('compare-k3').hidden=id!=='kenji';
+  el('compare-k3').hidden=!versions.some(v=>v.id==='k3');
   document.title=subject.name+' · Comparador de personagens';character.value=id;
   Object.assign(frame,{view:0,free:false,yaw:0,pitch:0,zoom:1,light:'portrait',mode:'pbr'},camera);
   if(!camera && initialView==='perfil')frame.view=2;
@@ -185,7 +188,8 @@ window.kenji=window.comparator={get left(){return left},get right(){return right
 try{
   catalog=await json('catalog.json');
   character.replaceChildren(...catalog.map(c=>new Option(c.name,c.id)));
-  const requested=params.get('personagem');
+  let requested=params.get('personagem');
+  if(requested==='maria' && /^m(n)?[0-9]+$/.test(params.get('cycle')||params.get('compare')||''))requested='helena';
   const alias=catalog.find(c=>c.aliases?.includes(requested));
   const legacyCycle=params.get('cycle')||params.get('compare');
   const entry=(alias?.cycles?.includes(legacyCycle)?alias:null)||catalog.find(c=>c.id===requested)||alias||catalog[0];

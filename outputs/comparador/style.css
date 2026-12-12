@@ -3,3 +3,12 @@
 .three-columns{grid-template-columns:repeat(3,minmax(0,1fr))}
 .panel h2{display:flex;align-items:center;min-height:37px;margin:0 0 8px;color:#394a40;font-size:14px;font-weight:500}
 @media(max-width:650px){.three-columns{grid-template-columns:1fr}}
+#ink-open,#copy {background:#1d4838;color:white}
+#ink {width:min(92vw,930px);max-height:96dvh;box-sizing:border-box;border:0;border-radius:14px;background:#fafaf8;color:#20392e;padding:16px;overflow:auto}
+#ink::backdrop {background:#101d18b5}
+#ink header,#ink .tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0;border:0;margin:0}
+#ink header{justify-content:space-between}
+#ink .paper {position:relative;width:min(100%,max(260px,calc(96dvh - 260px)));aspect-ratio:1;margin:12px auto}
+#ink canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;user-select:none;cursor:crosshair}
+#ink textarea{margin:10px 0;width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #9cafaa;border-radius:5px}
+#ink #notice{font-size:13px}#ink #weight{width:95px}#ink #color{width:38px}
