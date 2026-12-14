@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mei · Estudo da região temporal</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1722;color:#ecf3f8;font:16px/1.48 system-ui,sans-serif;margin:auto;padding:24px clamp(12px,3vw,50px) 50px;max-width:1550px}
+a{color:#82e7df;text-underline-offset:4px}header,.row,nav,.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header,.bar{justify-content:space-between}
+header{border-bottom:1px solid #30404e;padding-bottom:16px}nav{font-size:14px}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.035em}h2{font-size:23px;margin-top:30px}p{color:#bcced9;margin:10px 0;max-width:1030px}
+button,select{color:#e8f2fb;background:#192b39;border:1px solid #456071;border-radius:7px;padding:9px 13px;font:inherit;cursor:pointer}select{max-width:100%}button[aria-pressed=true]{background:#90e7db;border-color:#90e7db;color:#06282d}button:hover{border-color:#fff}
+.bar{margin:16px 0;font-size:14px}.row{gap:7px}label{display:flex;gap:8px;align-items:center}input{accent-color:#8ae8dc}output{min-width:37px}figure{margin:0;min-width:0;background:#132534;border:1px solid #344858;border-radius:8px;overflow:hidden}figcaption{padding:10px 12px;font-weight:600;font-size:clamp(12px,1.5vw,16px)}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.frame{position:relative;aspect-ratio:480/540;overflow:hidden}.frame img,.frame svg{position:absolute;width:100%;height:100%;inset:0}.frame div{position:absolute;inset:0}.zoom div{transform:scale(1.85);transform-origin:var(--pos) 50%}
+small,footer{font-size:14px;color:#adbdca}small{display:block;padding:10px 0}b{color:#f4f9fb}strong{color:#7ce4dc}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;min-width:620px}td,th{text-align:right;padding:10px;border-bottom:1px solid #344858}th{font-size:13px;color:#aac3d4}td:first-child,th:first-child{text-align:left}tr.active{background:#203e49}footer{margin-top:25px;border-top:1px solid #344858;padding-top:16px}summary{cursor:pointer;font-weight:600;padding:15px 0}details img{width:100%;display:block} @media(max-width:640px){.board{gap:4px}figcaption{padding:6px 3px;font-size:11px}button,select{padding:7px 9px}body{font-size:15px}.bar{gap:9px}.frame{aspect-ratio:480/540}}
+</style>
+<header><h1>Mei · Estudo da região temporal</h1><nav><a href="../../../?personagem=mei&cycle=me3.15&compare=me3.16&trio=1">Comparador 3D</a><a href="atlas.jpg">Prancha do atlas</a></nav></header>
+<p><b>ME3.15 retomada como base.</b> O raio-X é uma simulação com um crânio genérico ajustado às vistas do retrato. A fotografia mostra a pele e o cabelo. A posição individual dos ossos permanece desconhecida.</p>
+<section class="bar"><div class="row" id="views"><button data-v="0">Frente</button><button data-v="1">Três quartos</button><button data-v="2">Perfil</button></div>
+<label>Teste <select id="choice"><option value="4">Até 4 mm por lado</option><option value="2">Até 2 mm por lado</option><option value="1">Até 1 mm por lado</option><option value="3">Local + cabelo</option><option value="5">Só cabelo</option><option value="16">ME3.16</option></select></label>
+<div class="row"><button id="zoom">Ampliar</button><button id="rule">Guias</button></div></section>
+<section class="board" id="board"></section>
+<div class="bar"><div class="row"><button id="skin">Pele</button><button id="xray">Raio-X simulado</button><label>Sobreposição <input id="fade" type="range" min="0" max="100" value="68"><output id="num">68%</output></label></div>
+<div class="row"><strong>● Temporal</strong> &nbsp; <span style="color:#ffc57a">● Zigomático</span></div></div>
+<p id="info" aria-live="polite"></p>
+<small id="legend"></small>
+<h2>O que muda em três quartos</h2>
+<p>A ME3.16 aproximou o contorno da bochecha distante, mas manteve a mesma largura de pele à altura das têmporas. Mudou também a luz nas laterais do nariz e escureceu as narinas. A ME3.15 conserva uma transição mais suave na base nasal, embora tenha dois vincos perto da ponte.</p>
+<p><b>Recomendação.</b> Manter a largura geral da ME3.15 e trabalhar primeiro a implantação do cabelo. Testar depois uma correção curta, acima da maçã do rosto, mantendo o encaixe da orelha. Reduzir toda a lateral estreita demais a testa e recolhe as orelhas.</p>
+<div class="table"><table><thead><tr><th>Vista / teste</th><th>Têmporas<br>frente</th><th>Início do cabelo<br>três quartos</th><th>Entre orelhas<br>frente</th><th>Testa<br>frente</th><th>Erro da bochecha<br>três quartos</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Todas as medidas da tabela estão em pixels no quadro de 724 × 724. As reduções em mm são deslocamentos máximos por lado na escala nominal da malha.</small>
+<details><summary>Método, controles e limites</summary>
+<p>Usei as três fotos da prancha oficial, as mesmas câmeras e a mesma luz de retrato. A sobreposição representa a espessura projetada das peças do atlas em falsa cor. O ajuste usa a altura do rosto, as órbitas e o contorno de perfil como orientações. A base óssea é a mesma para o retrato e os modelos. Só os testes de estreitamento deformam o atlas junto com a malha. O contorno externo depende também de pele, cabelo e enquadramento.</p>
+<p>Na vista frontal, medi a mediana da largura aparente da pele na testa entre as linhas 245 e 261, nas têmporas entre 272 e 283 e nas bordas externas das orelhas entre 310 e 359. Em três quartos, medi a coordenada horizontal da transição para o cabelo nas linhas 275 a 290, a partir de x = 417. O erro da bochecha é a distância horizontal absoluta média à borda distante da foto entre 330 e 400. A separação visual usa o canal vermelho acima de 76 e a diferença vermelho menos azul acima de 24. Luz, sobrancelha, mechas e sombras afetam essa medida.</p>
+<p>Nos testes de 1, 2 e 4 mm, desloquei as laterais em direção ao centro, com influência gradual sobre a raiz das orelhas e o cabelo. No teste local, limitei o deslocamento lateral a 3 mm e avancei a implantação até 4 mm. No teste só de cabelo, avancei a implantação até 8 mm, sem mover a pele. Os ensaios partiram da ME3.15. Não alterei os arquivos anteriores.</p></details>
+<details><summary>Ver as três vistas do atlas</summary><img loading="lazy" src="atlas.jpg" alt="Projeção do atlas em frente, três quartos e perfil"></details>
+<footer>Adaptação do atlas <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D">BodyParts3D</a>, © The Database Center for Life Science. Conversão STL de Kevin Mattheus Moerman. Projeções adaptadas e pranchas com o atlas sob <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>. <a href="medidas.json">Dados das medições</a></footer>
+<script>
+const $=id=>document.getElementById(id),data={"ref": [276.0, 472.5, 338.0, 266.0, 0.0], "15": [296.0, 484.0, 322.5, 257.0, 7.94], "16": [296.0, 484.0, 322.5, 257.0, 3.14], "1": [292.0, 482.0, 321.0, 253.0, 8.3], "2": [288.0, 480.0, 319.0, 249.0, 8.56], "4": [279.0, 477.0, 315.0, 241.0, 8.9], "3": [284.5, 471.5, 322.5, 245.0, 7.94], "5": [294.5, 470.5, 322.5, 260.0, 7.94]};
+const labels={ref:'Retrato oficial',15:'ME3.15',16:'ME3.16',1:'1 mm por lado',2:'2 mm por lado',4:'4 mm por lado',3:'Local + cabelo',5:'Só cabelo'};
+let view=1,zoom=false,guide=false;
+const fmt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2});
+function overlay(){
+ const f=+$('fade').value;
+ $('num').value=f+'%';
+ document.querySelectorAll('.atlas').forEach(i=>i.style.opacity=f/100);
+ $('skin').setAttribute('aria-pressed',f===0);$('xray').setAttribute('aria-pressed',f===100);
+}
+function draw(){
+ const key=$('choice').value,arr=['ref','15',key];
+ $('board').style.setProperty('--pos',['70%','77%','56%'][view]);
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===view));
+ $('zoom').setAttribute('aria-pressed',zoom);$('rule').setAttribute('aria-pressed',guide);$('rule').disabled=view===2;
+ $('board').innerHTML=arr.map(n=>{
+ const path=n+'-'+view+'-',x=data[n][1]-139,y=256,w=data[n][0];
+ let hit=view===1?'<path d="M'+x+' 218v76" stroke="#ffda8e"/><path d="M333.5 218v76" stroke="#35faf0" stroke-dasharray="5 3"/>':'<path d="M'+(239-w/2)+' 256h'+w+'" stroke="#ffda8e"/><path d="M101 261h276" stroke="#35faf0" stroke-dasharray="5 3"/>';
+ return '<figure><figcaption>'+labels[n]+'</figcaption><section class="frame '+(zoom?'zoom':'')+'"><div><img alt="'+labels[n]+'" src="'+path+'s.jpg"><img class="atlas" alt="" src="'+path+'x.jpg">'+(guide&&view!==2?'<svg viewBox="0 0 480 540" stroke-width="2">'+hit+'</svg>':'')+'</div></section></figure>';
+ }).join('');
+ $('info').textContent=({'16':'A ME3.16 alterou a bochecha e o nariz, mas não corrigiu a faixa de pele junto ao cabelo.','4':'A faixa frontal se aproxima da foto. As orelhas ficam mais recolhidas e o contorno da bochecha distante recua.','1':'O efeito é discreto. O intervalo de pele à frente do cabelo permanece maior que no retrato.','2':'A diferença na linha do cabelo diminui. A testa e a distância entre as orelhas ficam menores.','3':'A implantação se aproxima da referência e a largura entre orelhas se mantém. A testa acima das sobrancelhas ainda estreita demais.','5':'A implantação se aproxima da foto em três quartos sem alterar a pele. A faixa frontal ainda permanece larga.'})[key];
+ $('legend').textContent=guide&&view!==2?'Guias da pele visível sobre a camada do atlas. Turquesa tracejado indica o retrato e âmbar indica cada medição.':'Alterne entre pele e raio-X para separar a linha do cabelo do volume lateral. Os testes são prévias, sem substituir a ME3.15.';
+ $('rows').innerHTML=['ref','15','16','1','2','4','3','5'].map(n=>'<tr class="'+(n===key?'active':'')+'"><td>'+labels[n]+'</td>'+data[n].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+ overlay();
+}
+$('views').onclick=e=>{if(e.target.hasAttribute('data-v')){view=+e.target.dataset.v;draw()}};
+$('choice').onchange=draw;$('zoom').onclick=()=>{zoom=!zoom;draw()};$('rule').onclick=()=>{guide=!guide;draw()};
+$('skin').onclick=()=>{$('fade').value=0;overlay()};$('xray').onclick=()=>{$('fade').value=100;overlay()};$('fade').oninput=overlay;draw();
+</script></html>
